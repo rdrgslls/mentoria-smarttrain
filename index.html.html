@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MentorIA SmartTrain – Protótipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F6FA; --card:#FFFFFF; --ink:#1E2550; --ink-2:#555C86; --rule:#DCE0EE;
+  --blue:#2F45B5; --blue-soft:#E7EBFB; --mark:#FFE36E; --mark-ink:#1E2550;
+  --red:#B83A2D; --red-soft:#FBE9E6; --green:#2E7D5B; --green-soft:#E3F2EA;
+  --font:"Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif;
+  --display:"Bricolage Grotesque", "Atkinson Hyperlegible", "Segoe UI", sans-serif;
+  color-scheme: light;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#12152A; --card:#1A1E38; --ink:#E8EAF6; --ink-2:#A7ACCF; --rule:#2C3258;
+    --blue:#9AABFF; --blue-soft:#232A52; --mark:#6B5A12; --mark-ink:#FFF4C2;
+    --red:#FF8F80; --red-soft:#3A1E22; --green:#74D6A6; --green-soft:#17322A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#12152A; --card:#1A1E38; --ink:#E8EAF6; --ink-2:#A7ACCF; --rule:#2C3258;
+  --blue:#9AABFF; --blue-soft:#232A52; --mark:#6B5A12; --mark-ink:#FFF4C2;
+  --red:#FF8F80; --red-soft:#3A1E22; --green:#74D6A6; --green-soft:#17322A;
+  color-scheme: dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:17px;line-height:1.55}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--card)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;margin:0}
+.mark{background:linear-gradient(transparent 12%,var(--mark) 12%,var(--mark) 88%,transparent 88%);color:var(--mark-ink);padding:0 .15em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+
+/* Topo */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--card);border-bottom:1px solid var(--rule)}
+.top-in{max-width:1200px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:700;font-size:1.25rem;letter-spacing:-.01em}
+.brand small{font-family:var(--font);font-weight:400;font-size:.8rem;color:var(--ink-2);margin-left:6px}
+.tabs{display:flex;gap:4px;margin-left:auto}
+.tab{background:none;border:1px solid transparent;border-radius:999px;padding:6px 14px;color:var(--ink-2)}
+.tab[aria-selected="true"]{background:var(--blue-soft);color:var(--blue);border-color:var(--blue-soft);font-weight:700}
+.linkbtn{background:none;border:none;color:var(--ink-2);text-decoration:underline;padding:6px}
+
+main{max-width:1200px;margin:0 auto;padding:24px 20px 120px}
+
+/* Diagnóstico */
+.diag{max-width:720px;margin:12px auto}
+.diag h1{font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.02em;margin-bottom:10px}
+.diag .lead{color:var(--ink-2);max-width:60ch;margin:0 0 28px}
+fieldset{border:none;padding:0;margin:0 0 26px}
+legend{font-weight:700;margin-bottom:10px;font-size:1.05rem}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:18px}
+.field input{padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--card);max-width:420px}
+.choices{display:flex;flex-wrap:wrap;gap:8px}
+.choice{position:relative}
+.choice input{position:absolute;opacity:0;inset:0}
+.choice span{display:inline-block;border:1.5px solid var(--rule);background:var(--card);border-radius:8px;padding:8px 14px}
+.choice input:checked + span{border-color:var(--blue);background:var(--blue-soft);color:var(--blue);font-weight:700}
+.choice input:focus-visible + span{outline:3px solid var(--blue);outline-offset:2px}
+.self-row{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center;padding:12px 0;border-top:1px solid var(--rule)}
+.self-row:last-child{border-bottom:1px solid var(--rule)}
+.self-row .choices span{padding:6px 10px;font-size:.92rem}
+.primary{background:var(--blue);color:var(--card);border:none;border-radius:8px;padding:12px 22px;font-weight:700}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.secondary{background:var(--card);color:var(--blue);border:1.5px solid var(--blue);border-radius:8px;padding:10px 18px;font-weight:700}
+.hint{color:var(--ink-2);font-size:.92rem}
+
+/* Trilha */
+.layout{display:grid;grid-template-columns:300px 1fr;gap:32px;align-items:start}
+.trail{position:sticky;top:84px}
+.trail h2{font-size:1.05rem;margin-bottom:4px}
+.trail .who{color:var(--ink-2);font-size:.92rem;margin-bottom:14px}
+.bar{height:8px;border-radius:99px;background:var(--rule);overflow:hidden}
+.bar > i{display:block;height:100%;background:var(--green);border-radius:99px}
+.trail ol{list-style:none;margin:18px 0 0;padding:0;counter-reset:step}
+.trail li{counter-increment:step}
+.trail li button{width:100%;text-align:left;background:none;border:none;border-left:3px solid var(--rule);padding:9px 10px 9px 40px;position:relative;display:block;color:var(--ink)}
+.trail li button::before{content:counter(step);position:absolute;left:10px;top:9px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--rule);font-size:.8rem;display:grid;place-items:center;background:var(--card);color:var(--ink-2)}
+.trail li.done button::before{content:"✓";background:var(--green);border-color:var(--green);color:var(--card)}
+.trail li.current button{border-left-color:var(--blue);font-weight:700}
+.trail li.current button .t{background:linear-gradient(transparent 55%,var(--mark) 55%,var(--mark) 92%,transparent 92%);color:var(--ink)}
+.trail .tag{display:block;font-size:.8rem;color:var(--ink-2);font-weight:400}
+.trail .tag.reforco{color:var(--red)}
+
+.module h1{font-size:clamp(1.6rem,3.4vw,2.2rem);letter-spacing:-.015em;margin:4px 0 8px}
+.meta{color:var(--ink-2);font-size:.92rem}
+.why{border:1px solid var(--rule);background:var(--card);border-radius:10px;padding:14px 16px;margin:18px 0}
+.why b{display:block;margin-bottom:4px}
+.why ul{margin:0;padding-left:20px}
+.intro{font-size:1.08rem;max-width:66ch}
+.steps{max-width:66ch;padding-left:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;position:relative;padding:10px 0 10px 44px;border-top:1px solid var(--rule)}
+.steps li::before{content:counter(s);position:absolute;left:0;top:10px;font-family:var(--display);font-weight:700;color:var(--blue);font-size:1.2rem}
+.callout{border-left:4px solid var(--mark);background:var(--card);padding:12px 16px;max-width:66ch;margin:16px 0;border-radius:0 8px 8px 0}
+.reforco{border:1.5px solid var(--red);background:var(--red-soft);border-radius:10px;padding:16px 18px;margin:20px 0;max-width:66ch}
+.reforco h3{font-size:1.1rem;margin-bottom:6px;color:var(--red)}
+.reforco ul{margin:8px 0 0;padding-left:20px}
+.reforco li{margin:6px 0}
+.quiz{margin-top:26px;max-width:66ch}
+.quiz h2{font-size:1.3rem;margin-bottom:6px}
+.q{border-top:1px solid var(--rule);padding:16px 0}
+.q p{margin:0 0 10px;font-weight:700}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-radius:8px;border:1.5px solid transparent}
+.opt:hover{background:var(--blue-soft)}
+.opt input{margin-top:5px;accent-color:var(--blue)}
+.opt.right{border-color:var(--green);background:var(--green-soft)}
+.opt.wrong{border-color:var(--red);background:var(--red-soft)}
+.exp{font-size:.95rem;color:var(--ink-2);margin:8px 0 0 10px}
+.result{border-radius:10px;padding:14px 16px;margin:16px 0;font-weight:700}
+.result.ok{background:var(--green-soft);color:var(--green)}
+.result.no{background:var(--red-soft);color:var(--red)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.finished{max-width:62ch}
+.finished h1{font-size:2rem;margin-bottom:10px}
+
+/* Assistente */
+.ask-fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:20;background:var(--ink);color:var(--paper);border:none;border-radius:999px;padding:14px 20px;font-weight:700;box-shadow:0 6px 20px rgba(20,25,60,.25)}
+.panel{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom,0px));width:400px;max-width:calc(100vw - 24px);height:min(640px,calc(100vh - 120px));background:var(--card);border:1px solid var(--rule);border-radius:14px;z-index:30;display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(20,25,60,.28)}
+.panel[hidden]{display:none}
+.panel header{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.panel header h2{font-size:1.05rem}
+.panel header p{margin:0;font-size:.8rem;color:var(--ink-2)}
+.msgs{flex:1;overflow-y:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:92%;padding:10px 12px;border-radius:12px;white-space:pre-wrap;font-size:.96rem}
+.msg.me{align-self:flex-end;background:var(--blue);color:var(--card);border-bottom-right-radius:4px}
+.msg.bot{align-self:flex-start;background:var(--paper);border:1px solid var(--rule);border-bottom-left-radius:4px}
+.msg.miss{border-color:var(--red)}
+.srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;white-space:normal}
+.src{font-size:.82rem;background:var(--blue-soft);color:var(--blue);border:none;border-radius:99px;padding:3px 10px}
+.sugs{display:flex;flex-wrap:wrap;gap:6px}
+.sug{font-size:.86rem;background:var(--card);border:1px solid var(--rule);border-radius:99px;padding:5px 11px}
+.ask{display:flex;gap:8px;padding:12px;border-top:1px solid var(--rule)}
+.ask input{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--paper)}
+.mode{font-size:.75rem;color:var(--ink-2);padding:0 16px 8px}
+
+/* Painel do gestor */
+.dash h1{font-size:clamp(1.6rem,3.4vw,2.2rem);margin-bottom:6px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:20px 0 28px}
+.kpi{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.kpi b{display:block;font-family:var(--display);font-size:1.8rem}
+.kpi span{color:var(--ink-2);font-size:.9rem}
+.dash h2{font-size:1.2rem;margin:28px 0 10px}
+.tablewrap{overflow-x:auto;border:1px solid var(--rule);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:.95rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{color:var(--ink-2);font-weight:700;font-size:.85rem}
+tr:last-child td{border-bottom:none}
+tr.you td{background:var(--blue-soft)}
+.pill{display:inline-block;font-size:.8rem;border-radius:99px;padding:2px 9px;font-weight:700}
+.pill.risk{background:var(--red-soft);color:var(--red)}
+.pill.ok{background:var(--green-soft);color:var(--green)}
+.pill.mid{background:var(--blue-soft);color:var(--blue)}
+.hbars{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.hb{display:grid;grid-template-columns:minmax(140px,240px) 1fr 28px;gap:10px;align-items:center;margin:6px 0;font-size:.93rem}
+.hb .track{height:14px;background:var(--paper);border-radius:4px;overflow:hidden}
+.hb .track i{display:block;height:100%;background:var(--red);border-radius:4px}
+.qs{background:var(--card);border:1px solid var(--rule);border-radius:10px;padding:4px 16px}
+.qs li{padding:10px 0;border-bottom:1px solid var(--rule)}
+.qs li:last-child{border-bottom:none}
+.qs ul{list-style:none;margin:0;padding:0}
+.note{color:var(--ink-2);font-size:.88rem;margin-top:30px}
+
+@media (max-width:860px){
+  .layout{grid-template-columns:1fr}
+  .trail{position:static}
+  .panel{right:0;left:0;bottom:0;width:100%;max-width:none;height:82vh;border-radius:14px 14px 0 0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  .self-row{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:no-preference){
+  .flash{animation:flash .9s ease-out}
+  @keyframes flash{from{background:var(--mark)}to{background:transparent}}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand">MentorIA SmartTrain<small>protótipo</small></div>
+    <nav class="tabs" role="tablist" aria-label="Visão">
+      <button class="tab" role="tab" id="tab-trilha" aria-selected="true">Minha trilha</button>
+      <button class="tab" role="tab" id="tab-gestor" aria-selected="false">Painel do gestor</button>
+    </nav>
+    <button class="linkbtn" id="reset">Recomeçar</button>
+  </div>
+</header>
+<main id="app"></main>
+
+<button class="ask-fab" id="fab" hidden>Tirar uma dúvida</button>
+<section class="panel" id="panel" hidden aria-label="Assistente virtual">
+  <header>
+    <div><h2>Assistente</h2><p>Responde com base no conteúdo das trilhas</p></div>
+    <button class="linkbtn" id="close">Fechar</button>
+  </header>
+  <div class="msgs" id="msgs" aria-live="polite"></div>
+  <div class="mode" id="mode"></div>
+  <form class="ask" id="askform">
+    <label for="askin" style="position:absolute;left:-9999px">Sua pergunta</label>
+    <input id="askin" placeholder="Ex.: como abonar uma falta?" autocomplete="off">
+    <button class="primary" type="submit">Enviar</button>
+  </form>
+</section>
+
+<script>
+// ===================== CONTEÚDO DE EXEMPLO =====================
+const ROLES = {sec:"Secretaria", coord:"Coordenação pedagógica", fin:"Financeiro"};
+const MODULES = [
+ {id:"m0",order:0,roles:["sec","coord","fin"],title:"Primeiros passos no sistema",min:10,
+  intro:"Como acessar o sistema, navegar pelos menus e entender o que o seu perfil de acesso permite fazer.",
+  steps:["Acesse o sistema pelo endereço informado pela instituição e entre com seu usuário e senha. No primeiro acesso, o sistema pede a troca da senha provisória.",
+   "Confira o ano letivo e a unidade no topo da tela. Lançamentos feitos no ano letivo errado são a causa mais comum de dados que parecem ter sumido.",
+   "Use o menu lateral para navegar pelos módulos Acadêmico, Pedagógico, Financeiro e Relatórios. Você só vê os módulos liberados para o seu perfil.",
+   "Use a busca global (lupa no topo) para encontrar alunos pelo nome, número de matrícula ou CPF do responsável."],
+  tips:["Se um menu não aparece, o motivo geralmente é permissão: peça ao administrador do sistema para revisar seu perfil de acesso.",
+   "Não compartilhe seu usuário. Toda alteração fica registrada no histórico com o nome de quem fez."],
+  keypoints:["Confira sempre o ano letivo e a unidade antes de lançar dados.","Menu ausente é questão de permissão do perfil, não erro do sistema.","Toda alteração fica registrada com o seu usuário."],
+  quiz:[{q:"Uma nota lançada ontem não aparece hoje. O que conferir primeiro?",o:["O ano letivo e a unidade selecionados no topo","Abrir um chamado de erro","Lançar a nota de novo","Limpar o cache do navegador"],e:"Dados lançados em outro ano letivo ou unidade parecem ter sumido, mas estão lá."},
+   {q:"O menu Financeiro não aparece para você. O mais provável é:",o:["Seu perfil de acesso não inclui esse módulo","O sistema está fora do ar","O módulo foi excluído","Você precisa trocar a senha"],e:"Cada perfil vê apenas os módulos liberados pelo administrador."},
+   {q:"Por que não se deve compartilhar o usuário com colegas?",o:["Toda alteração fica registrada com o nome do usuário","O sistema bloqueia dois acessos","A senha expira mais rápido","Não há problema em compartilhar"],e:"O histórico de auditoria identifica quem fez cada alteração."}]},
+ {id:"m1",order:1,roles:["sec"],title:"Matrícula e rematrícula",min:15,
+  intro:"Como matricular alunos novos sem gerar cadastros duplicados e como rematricular os alunos da casa.",
+  steps:["Acesse Acadêmico › Matrícula › Nova matrícula e busque o aluno pelo nome ou CPF antes de cadastrar, para evitar duplicidade.",
+   "Se o aluno não existir, cadastre os dados pessoais e vincule um responsável financeiro e um responsável pedagógico (podem ser a mesma pessoa).",
+   "Escolha curso, série e turno. O sistema mostra as turmas com vaga disponível.",
+   "Selecione o plano de pagamento combinado com a família. Sem plano de pagamento, o financeiro não gera as mensalidades.",
+   "Conclua e imprima o contrato. A matrícula fica com status Pendente de documentos até a entrega da documentação.",
+   "Para alunos da casa, use Acadêmico › Rematrícula em lote, que leva os alunos aprovados para a série seguinte."],
+  tips:["Cadastro duplicado é o erro mais trabalhoso de corrigir: sempre busque antes de cadastrar."],
+  keypoints:["Busque o aluno antes de cadastrar.","Responsável financeiro e plano de pagamento são obrigatórios para gerar mensalidades.","Rematrícula de alunos da casa é feita em lote."],
+  quiz:[{q:"Antes de cadastrar um aluno novo, você deve:",o:["Buscar pelo nome ou CPF para evitar duplicidade","Cadastrar direto, o sistema corrige depois","Pedir autorização ao financeiro","Criar a turma"],e:"A busca prévia evita cadastros duplicados."},
+   {q:"O financeiro diz que um aluno novo está sem mensalidades. O que provavelmente faltou na matrícula?",o:["O plano de pagamento","A foto do aluno","A enturmação","O contrato impresso"],e:"As mensalidades são geradas a partir do plano de pagamento vinculado."},
+   {q:"Qual a forma indicada de rematricular os alunos aprovados?",o:["Rematrícula em lote","Uma nova matrícula para cada aluno","Copiar a turma do ano anterior","Pedir ao suporte"],e:"A rematrícula em lote leva os aprovados para a série seguinte."}]},
+ {id:"m2",order:2,roles:["sec"],title:"Enturmação e transferências",min:12,
+  intro:"Como vincular alunos às turmas, trocar de turma e registrar transferências sem perder histórico.",
+  steps:["A enturmação vincula o aluno matriculado a uma turma. Acesse Acadêmico › Turmas › Enturmar.",
+   "Para trocar de turma no mesmo ano, use Remanejamento: as notas e faltas já lançadas acompanham o aluno.",
+   "Para saída para outra escola, use Acadêmico › Movimentações › Transferência expedida e informe a data de saída. O aluno deixa de aparecer nos diários a partir dessa data.",
+   "Para aluno vindo de outra escola, registre Transferência recebida e lance as notas anteriores em Notas externas."],
+  tips:["Nunca exclua a matrícula de um aluno transferido: o histórico escolar e o Censo Escolar dependem desse registro."],
+  keypoints:["Troca de turma no mesmo ano é Remanejamento.","Saída de aluno é Transferência expedida, nunca exclusão.","Notas de outra escola vão em Notas externas."],
+  quiz:[{q:"Um aluno muda da turma A para a B no meio do ano. Qual operação mantém notas e faltas?",o:["Remanejamento","Excluir e matricular de novo","Transferência expedida","Enturmar manualmente nos dois diários"],e:"O remanejamento leva notas e faltas para a nova turma."},
+   {q:"O que fazer com a matrícula de um aluno que foi para outra escola?",o:["Registrar transferência expedida com a data de saída","Excluir a matrícula","Deixar como está","Cancelar apenas o contrato"],e:"A transferência preserva o histórico e os dados do Censo."},
+   {q:"Onde lançar as notas que um aluno trouxe de outra escola?",o:["Notas externas","No diário da turma atual","Em observações do aluno","Não é necessário lançar"],e:"Notas externas compõem o histórico sem interferir no diário atual."}]},
+ {id:"m3",order:4,roles:["sec"],title:"Emissão de documentos",min:10,
+  intro:"Como emitir declarações, boletins e histórico escolar com os dados corretos.",
+  steps:["Acesse Relatórios › Documentos do aluno e escolha o modelo: declaração de matrícula, declaração de frequência, boletim ou histórico escolar.",
+   "Confira se o cadastro do aluno está completo: documentos saem com campos em branco quando faltam dados no cadastro.",
+   "O histórico escolar só pode ser emitido depois do fechamento do período. Antes disso, emita a declaração de escolaridade.",
+   "Documentos oficiais saem com código de autenticação, que permite validar o documento no portal da escola."],
+  tips:["Se o modelo estiver desatualizado (por exemplo, o nome da direção), o ajuste é feito em Configurações › Modelos de documento por um administrador."],
+  keypoints:["Campo em branco no documento indica cadastro incompleto.","Antes do fechamento, emita declaração de escolaridade, não histórico.","O código de autenticação comprova que o documento é verdadeiro."],
+  quiz:[{q:"Uma declaração saiu sem o CPF do aluno. A causa provável é:",o:["Cadastro do aluno incompleto","Erro na impressora","Modelo bloqueado","Mensalidade em atraso"],e:"O documento usa os dados do cadastro."},
+   {q:"Uma família pede o histórico antes do fechamento do bimestre. O que emitir?",o:["Declaração de escolaridade","O histórico mesmo assim","Um boletim parcial assinado","Nada"],e:"O histórico depende do fechamento do período."},
+   {q:"Como confirmar que um documento emitido é verdadeiro?",o:["Pelo código de autenticação no portal","Ligando para a escola","Pelo carimbo","Não é possível confirmar"],e:"O código de autenticação valida o documento."}]},
+ {id:"m4",order:1,roles:["coord"],title:"Diário de classe e frequência",min:12,
+  intro:"Como acompanhar os diários dos professores e tratar faltas e justificativas.",
+  steps:["Os professores registram aulas e frequência em Pedagógico › Diário de classe. A coordenação acompanha em Pedagógico › Acompanhamento de diários.",
+   "Diários sem aula registrada há mais de 7 dias aparecem destacados em vermelho no acompanhamento.",
+   "Faltas só podem ser abonadas com justificativa cadastrada (por exemplo, atestado médico) em Pedagógico › Justificativas de falta.",
+   "O percentual de frequência é calculado sobre as aulas dadas, não sobre as aulas previstas."],
+  tips:["Alunos com frequência abaixo de 75% aparecem no relatório Alunos em risco por falta. Consulte toda semana."],
+  keypoints:["Acompanhamento de diários mostra quem está atrasado.","Abono de falta exige justificativa cadastrada.","Frequência é calculada sobre as aulas dadas."],
+  quiz:[{q:"Onde a coordenação acompanha se os professores estão em dia com os diários?",o:["Acompanhamento de diários","Relatório financeiro","Cadastro de turmas","Boletim"],e:"O acompanhamento destaca diários atrasados."},
+   {q:"Para abonar uma falta é necessário:",o:["Cadastrar uma justificativa","Apagar a falta no diário","Pedir ao professor que marque presença","Apenas o pedido da família"],e:"O abono fica registrado com a justificativa."},
+   {q:"O percentual de frequência é calculado sobre:",o:["As aulas dadas","As aulas previstas no calendário","Os dias letivos do ano","As aulas do bimestre seguinte"],e:"Aulas não registradas não entram no cálculo."}]},
+ {id:"m5",order:3,roles:["coord","sec"],title:"Lançamento e conferência de notas",min:12,
+  intro:"Como conferir as notas lançadas pelos professores e fechar o período com segurança.",
+  steps:["Professores lançam notas em Pedagógico › Notas, por avaliação. A média do período é calculada pela regra configurada para a série.",
+   "A coordenação confere em Pedagógico › Conferência de notas, que lista avaliações sem nota e alunos sem média.",
+   "Depois de conferido, o período é fechado em Pedagógico › Fechamento de período. Após o fechamento, alterações exigem reabertura com justificativa.",
+   "Boletins e histórico só mostram as notas depois do fechamento."],
+  tips:["Feche o período só depois de zerar as pendências da conferência: reabrir gera registro de auditoria e retrabalho."],
+  keypoints:["Boletim só mostra notas após o fechamento do período.","Corrigir período fechado exige reabertura com justificativa.","Zere as pendências da conferência antes de fechar."],
+  quiz:[{q:"Quando os boletins passam a mostrar as notas do bimestre?",o:["Depois do fechamento do período","Assim que o professor lança","Depois da impressão","Só no fim do ano"],e:"O fechamento publica as notas no boletim."},
+   {q:"Um professor precisa corrigir uma nota de um período já fechado. O que fazer?",o:["Reabrir o período com justificativa","Alterar direto no boletim","Lançar no período seguinte","Excluir a avaliação"],e:"A reabertura fica registrada para auditoria."},
+   {q:"Antes de fechar o período, é preciso:",o:["Zerar as pendências da conferência de notas","Imprimir todos os diários","Gerar as mensalidades","Rematricular os alunos"],e:"Pendências abertas viram retrabalho depois."}]},
+ {id:"m6",order:2,roles:["coord"],title:"Regras de média e recuperação",min:15,
+  intro:"Como o sistema transforma notas em médias e como a recuperação entra no cálculo.",
+  steps:["A regra de média define o cálculo: aritmética, ponderada por peso ou soma de pontos. Fica em Configurações › Regras de avaliação.",
+   "Cada série está vinculada a uma regra. Alterar a regra no meio do ano recalcula médias já fechadas, por isso só deve ser feito com apoio da equipe de implantação.",
+   "A recuperação pode substituir a menor nota, substituir a média do período ou compor nova média, conforme o regimento escolar.",
+   "Use o Simulador de média para testar a regra antes de aplicá-la."],
+  tips:["A regra do sistema deve refletir exatamente o regimento escolar. Divergência entre os dois é causa frequente de reclamação de famílias."],
+  keypoints:["Regras de avaliação definem o tipo de média.","Mudar a regra no meio do ano recalcula médias fechadas.","Teste sempre no Simulador de média."],
+  quiz:[{q:"Onde se define se a média é aritmética ou ponderada?",o:["Regras de avaliação","Diário de classe","Cadastro do aluno","Plano de pagamento"],e:"Cada série é vinculada a uma regra de avaliação."},
+   {q:"Qual o risco de alterar a regra de média no meio do ano?",o:["Recalcular médias já fechadas","Nenhum","Apagar os diários","Gerar mensalidades duplicadas"],e:"O recálculo pode mudar resultados já divulgados."},
+   {q:"Como testar uma regra antes de aplicá-la?",o:["Usando o Simulador de média","Aplicando em uma turma real","Perguntando aos professores","Não há como testar"],e:"O simulador mostra o resultado sem alterar dados."}]},
+ {id:"m7",order:4,roles:["coord"],title:"Relatórios pedagógicos",min:8,
+  intro:"Quais relatórios usar no acompanhamento pedagógico e no conselho de classe.",
+  steps:["Relatórios › Pedagógicos reúne mapa de notas, alunos abaixo da média, frequência por turma e desempenho por disciplina.",
+   "Use os filtros de turma e período e exporte para planilha quando precisar cruzar dados.",
+   "O mapa de notas é o melhor ponto de partida para o conselho de classe."],
+  tips:["Agende o relatório Alunos abaixo da média para receber por e-mail ao fim de cada bimestre."],
+  keypoints:["Mapa de notas apoia o conselho de classe.","Relatórios podem ser agendados por e-mail.","Exporte para planilha para cruzar dados."],
+  quiz:[{q:"Qual relatório é o melhor ponto de partida para o conselho de classe?",o:["Mapa de notas","Inadimplência","Movimentações","Log de acessos"],e:"O mapa de notas mostra a turma inteira de uma vez."},
+   {q:"Como receber automaticamente a lista de alunos abaixo da média?",o:["Agendando o relatório para envio por e-mail","Pedindo ao suporte toda semana","Imprimindo toda semana","Não é possível"],e:"O agendamento envia o relatório no fim de cada bimestre."},
+   {q:"Para cruzar dados de relatórios em outra ferramenta, você deve:",o:["Exportar para planilha","Copiar da tela","Fotografar o relatório","Pedir acesso ao banco de dados"],e:"A exportação preserva os dados em colunas."}]},
+ {id:"m8",order:1,roles:["fin"],title:"Plano de pagamento e mensalidades",min:15,
+  intro:"Como funcionam os planos de pagamento e a geração das mensalidades.",
+  steps:["O plano de pagamento define valor da anuidade, número de parcelas e vencimentos. Fica em Financeiro › Planos de pagamento.",
+   "Na matrícula, a secretaria escolhe o plano e o sistema gera automaticamente os títulos (mensalidades) do aluno.",
+   "Para gerar títulos em lote no início do ano, use Financeiro › Geração de títulos, filtrando por série.",
+   "Boletos são emitidos em Financeiro › Boletos e podem ser enviados por e-mail ou pelo portal dos responsáveis."],
+  tips:["Se um aluno está sem mensalidades, verifique primeiro se a matrícula tem plano de pagamento vinculado."],
+  keypoints:["Plano de pagamento define valor, parcelas e vencimentos.","Sem plano vinculado, não há mensalidades.","Use a geração de títulos em lote no início do ano."],
+  quiz:[{q:"Onde ficam definidos valor, parcelas e vencimentos?",o:["Planos de pagamento","Cadastro do aluno","Regras de avaliação","Contrato impresso"],e:"O plano é a base para gerar os títulos."},
+   {q:"Um aluno matriculado não tem mensalidades. O que conferir primeiro?",o:["Se a matrícula tem plano de pagamento","Se o boleto foi impresso","Se o aluno está enturmado","A senha do responsável"],e:"Os títulos são gerados a partir do plano vinculado."},
+   {q:"Como gerar as mensalidades de várias turmas no início do ano?",o:["Geração de títulos em lote","Uma matrícula por vez","Importando planilha do banco","Pelo portal dos responsáveis"],e:"A geração em lote filtra por série."}]},
+ {id:"m9",order:3,roles:["fin"],title:"Descontos e bolsas",min:12,
+  intro:"Como cadastrar descontos, aplicar a alunos e acompanhar o que foi concedido.",
+  steps:["Descontos são cadastrados em Financeiro › Descontos, com tipo (percentual ou valor), regra (pontualidade, irmãos, convênio, bolsa) e vigência.",
+   "O desconto de pontualidade só é aplicado se o pagamento ocorrer até a data limite.",
+   "Ao vincular um desconto a um aluno, escolha se vale para títulos futuros, para todos em aberto ou para títulos específicos.",
+   "Descontos concedidos ficam registrados com usuário e data e aparecem no relatório Descontos concedidos."],
+  tips:["Combine com a direção uma regra para acúmulo de descontos (por exemplo, irmão + pontualidade) e configure-a no sistema para evitar exceções manuais."],
+  keypoints:["Pontualidade só vale até a data limite.","Ao vincular, escolha a quais títulos o desconto se aplica.","Acompanhe tudo no relatório Descontos concedidos."],
+  quiz:[{q:"Um responsável pagou após a data limite. O desconto de pontualidade:",o:["Não é aplicado","É aplicado normalmente","É aplicado pela metade","Depende do caixa"],e:"A regra exige pagamento até a data limite."},
+   {q:"Ao vincular um desconto novo, para quais títulos ele vale?",o:["Depende da opção escolhida: futuros, em aberto ou específicos","Sempre para todos os títulos do ano","Só para o próximo título","Só para títulos já pagos"],e:"A opção é definida no momento do vínculo."},
+   {q:"Onde verificar todos os descontos concedidos no mês?",o:["Relatório Descontos concedidos","Cadastro do aluno","Diário de classe","Plano de pagamento"],e:"O relatório lista desconto, aluno, usuário e data."}]},
+ {id:"m10",order:2,roles:["fin"],title:"Baixa de títulos e conciliação",min:15,
+  intro:"Como registrar pagamentos recebidos e conferir com o extrato bancário.",
+  steps:["Pagamentos por boleto são baixados automaticamente pelo arquivo de retorno do banco, importado em Financeiro › Retorno bancário.",
+   "Pagamentos em dinheiro, cartão ou PIX feitos na escola são baixados manualmente em Financeiro › Baixa manual.",
+   "Importe o retorno todos os dias úteis. Títulos pagos e não baixados geram cobrança indevida.",
+   "A conciliação compara o total baixado com o extrato bancário em Financeiro › Conciliação."],
+  tips:["Não importe o mesmo arquivo de retorno duas vezes. O sistema avisa, mas confira o nome e a data do arquivo."],
+  keypoints:["Boleto é baixado pelo arquivo de retorno.","Pagamento na escola exige baixa manual.","Importe o retorno todos os dias úteis."],
+  quiz:[{q:"Como são baixados os pagamentos feitos por boleto?",o:["Pelo arquivo de retorno do banco","Manualmente, um a um","Sozinhos, sem nenhuma ação","Pelo portal dos responsáveis"],e:"O arquivo de retorno informa os boletos pagos."},
+   {q:"Um responsável foi cobrado por uma mensalidade que pagou em dinheiro na escola. A causa provável é:",o:["Falta de baixa manual","Erro do banco","Desconto não aplicado","Plano de pagamento errado"],e:"Pagamentos na escola precisam de baixa manual."},
+   {q:"Com que frequência importar o arquivo de retorno?",o:["Todos os dias úteis","Uma vez por mês","Só quando houver reclamação","No fechamento do ano"],e:"A importação diária evita cobranças indevidas."}]},
+ {id:"m11",order:4,roles:["fin"],title:"Inadimplência e negociação",min:12,
+  intro:"Como acompanhar atrasos e registrar acordos de pagamento.",
+  steps:["O relatório Inadimplência por período mostra títulos vencidos por aluno, série e faixa de atraso.",
+   "Para negociar, use Financeiro › Negociação: selecione os títulos vencidos, defina entrada, parcelas e se haverá isenção de multa e juros.",
+   "A negociação cancela os títulos originais e gera novos títulos, mantendo o vínculo para auditoria.",
+   "Configure lembretes automáticos em Financeiro › Régua de cobrança."],
+  tips:["Anexe o acordo assinado à negociação. Isso protege a escola em caso de contestação."],
+  keypoints:["Negociação substitui os títulos originais por novos, com vínculo.","Lembretes automáticos ficam na Régua de cobrança.","Anexe sempre o acordo assinado."],
+  quiz:[{q:"O que acontece com os títulos originais ao registrar uma negociação?",o:["São cancelados e substituídos por novos títulos vinculados","São excluídos sem registro","Continuam em aberto","São baixados como pagos"],e:"O vínculo mantém a rastreabilidade."},
+   {q:"Onde configurar lembretes automáticos de cobrança?",o:["Régua de cobrança","Plano de pagamento","Cadastro do responsável","Retorno bancário"],e:"A régua define quando e como lembrar."},
+   {q:"Por que anexar o acordo assinado à negociação?",o:["Protege a escola em caso de contestação","É exigência do banco","Para gerar o boleto","Não é necessário"],e:"O anexo comprova o que foi combinado."}]}
+];
+const FAQ = [
+ {title:"Recuperar senha",text:"Na tela de login, clique em Esqueci minha senha. O link de redefinição chega no e-mail cadastrado. Se o e-mail estiver errado, peça ao administrador do sistema da escola para redefinir sua senha."},
+ {title:"Calendário letivo",text:"O calendário letivo fica em Configurações › Calendário letivo. Dias letivos, feriados e recessos definem as aulas previstas de cada turma."},
+ {title:"Acesso ao portal dos responsáveis",text:"Responsáveis acessam o portal com o CPF. A senha inicial é enviada por e-mail no cadastro. Para reenviar, use Cadastro do responsável › Reenviar acesso."}
+];
+// Colegas de exemplo (simulam o histórico usado pela filtragem colaborativa e pelo painel)
+const PEERS = [
+ {nome:"Ana Paula Ribeiro",cargo:"sec",dias:9,done:["m0","m1","m2","m5","m3"],fails:{m1:1}},
+ {nome:"Marcos Lima",cargo:"sec",dias:14,done:["m0","m1"],fails:{m2:1,m5:2}},
+ {nome:"Juliana Rocha",cargo:"coord",dias:11,done:["m0","m4","m6","m5"],fails:{m6:1}},
+ {nome:"Paulo Henrique Dias",cargo:"coord",dias:6,done:["m0","m4"],fails:{m6:1}},
+ {nome:"Carlos Mendes",cargo:"fin",dias:17,done:["m0","m8","m9"],fails:{m10:2}},
+ {nome:"Fernanda Souza",cargo:"fin",dias:8,done:["m0","m8","m10","m9","m11"],fails:{m9:1}}
+];
+const SEED_QUESTIONS = ["Como emitir a carteirinha do aluno?","Dá para enviar o boleto pelo WhatsApp?"];
+const LEVELS = {nunca:"Nunca fiz",ajuda:"Já fiz com ajuda",sozinho:"Faço sozinho(a)"};
+const NEED = {nunca:2,ajuda:1,sozinho:0};
+const PASS = 2; // acertos mínimos de 3
+
+// ===================== ESTADO =====================
+const KEY = "mentoria_v1";
+function fresh(){return {profile:null,trail:[],progress:{},questions:[],current:null,view:"trilha",chat:[]};}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY)||"null");return s&&typeof s==="object"?Object.assign(fresh(),s):fresh();}catch(e){return fresh();}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+let S = load();
+const byId = id => MODULES.find(m=>m.id===id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const prog = id => (S.progress[id] ||= {attempts:[],done:false});
+
+// ===================== RECOMENDAÇÃO (conteúdo + colaborativa) =====================
+function peerShare(mid,cargo){
+  const same = PEERS.filter(p=>p.cargo===cargo);
+  const hit = same.filter(p=>p.fails[mid]);
+  return {hit:hit.length,total:same.length,share:same.length?hit.length/same.length:0};
+}
+function buildTrail(p){
+  const mods = MODULES.filter(m=>m.roles.includes(p.cargo));
+  const items = mods.map(m=>{
+    let need, reasons=[];
+    if(m.id==="m0"){
+      need = p.exp==="nenhuma"?2:p.exp==="outro"?1:0;
+      reasons.push(p.exp==="nenhuma"?"É seu primeiro contato com um sistema de gestão escolar."
+        :p.exp==="outro"?"Você já usou outro sistema: o foco é no que muda neste."
+        :"Você já usa este sistema: revisão rápida.");
+    } else {
+      const lv = p.self[m.id]||"nunca"; need = NEED[lv];
+      reasons.push(lv==="nunca"?"Você indicou que nunca fez este processo."
+        :lv==="ajuda"?"Você já fez com ajuda: o módulo reforça os pontos que mais geram dúvida."
+        :"Você indicou que já faz sozinho(a): revisão rápida opcional.");
+    }
+    const ps = peerShare(m.id,p.cargo);
+    if(ps.hit) reasons.push(`${ps.hit} de ${ps.total} colegas de ${ROLES[p.cargo]} precisaram de reforço neste módulo.`);
+    const score = need*10 + ps.share*4 - m.order*.5;
+    return {mid:m.id,kind:need>0?"core":"optional",score,reasons};
+  });
+  items.sort((a,b)=> (a.mid==="m0"?-1:b.mid==="m0"?1:0) || (a.kind===b.kind?0:a.kind==="core"?-1:1) || b.score-a.score);
+  return items;
+}
+function nextOpen(){const it=S.trail.find(t=>!prog(t.mid).done);return it?it.mid:null;}
+
+// ===================== RENDER =====================
+const app = document.getElementById("app");
+function setView(v){S.view=v;save();render();}
+document.getElementById("tab-trilha").onclick=()=>setView("trilha");
+document.getElementById("tab-gestor").onclick=()=>setView("gestor");
+document.getElementById("reset").onclick=()=>{if(confirm("Apagar seu progresso e refazer o diagnóstico?")){S=fresh();save();renderChat();render();}};
+
+function render(){
+  document.getElementById("tab-trilha").setAttribute("aria-selected",S.view==="trilha");
+  document.getElementById("tab-gestor").setAttribute("aria-selected",S.view==="gestor");
+  document.getElementById("fab").hidden = !S.profile;
+  if(S.view==="gestor") return renderDash();
+  if(!S.profile) return renderDiag();
+  renderTrail();
+}
+
+function renderDiag(){
+  app.innerHTML = `
+  <section class="diag">
+    <h1>Vamos montar a sua trilha</h1>
+    <p class="lead">Responda em 2 minutos. Com base nas respostas, a trilha mostra primeiro o que você ainda não domina e deixa como opcional o que você já faz sozinho(a).</p>
+    <form id="diag">
+      <div class="field"><label for="nome"><b>Seu nome</b></label><input id="nome" name="nome" required autocomplete="given-name"></div>
+      <fieldset><legend>Em qual setor você vai trabalhar?</legend><div class="choices">
+        ${Object.entries(ROLES).map(([k,v])=>`<label class="choice"><input type="radio" name="cargo" value="${k}" required><span>${v}</span></label>`).join("")}
+      </div></fieldset>
+      <fieldset><legend>Qual sua experiência com sistemas de gestão escolar?</legend><div class="choices">
+        <label class="choice"><input type="radio" name="exp" value="nenhuma" required><span>Nunca usei</span></label>
+        <label class="choice"><input type="radio" name="exp" value="outro"><span>Usei outro sistema</span></label>
+        <label class="choice"><input type="radio" name="exp" value="este"><span>Já uso este sistema</span></label>
+      </div></fieldset>
+      <fieldset id="selfset" hidden><legend>Como você se sai nestes processos?</legend><div id="selfrows"></div></fieldset>
+      <button class="primary" type="submit">Gerar minha trilha</button>
+    </form>
+  </section>`;
+  const f = document.getElementById("diag");
+  f.querySelectorAll('input[name="cargo"]').forEach(r=>r.onchange=()=>{
+    const mods = MODULES.filter(m=>m.id!=="m0"&&m.roles.includes(r.value)).sort((a,b)=>a.order-b.order);
+    document.getElementById("selfset").hidden=false;
+    document.getElementById("selfrows").innerHTML = mods.map(m=>`
+      <div class="self-row"><span>${esc(m.title)}</span><div class="choices" role="radiogroup" aria-label="${esc(m.title)}">
+        ${Object.entries(LEVELS).map(([k,v])=>`<label class="choice"><input type="radio" name="self-${m.id}" value="${k}" required><span>${v}</span></label>`).join("")}
+      </div></div>`).join("");
+  });
+  f.onsubmit = e=>{
+    e.preventDefault();
+    const fd = new FormData(f), cargo=fd.get("cargo");
+    const self={}; MODULES.forEach(m=>{const v=fd.get("self-"+m.id); if(v) self[m.id]=v;});
+    S.profile={nome:fd.get("nome").trim(),cargo,exp:fd.get("exp"),self,start:Date.now()};
+    S.trail=buildTrail(S.profile); S.progress={}; S.current=S.trail[0].mid; save(); render();
+    window.scrollTo(0,0);
+  };
+}
+
+function trailHTML(){
+  const done = S.trail.filter(t=>prog(t.mid).done).length, pct=Math.round(done/S.trail.length*100);
+  return `<aside class="trail" aria-label="Sua trilha">
+    <h2>Trilha de ${esc(ROLES[S.profile.cargo])}</h2>
+    <div class="who">${esc(S.profile.nome)} · ${done} de ${S.trail.length} módulos concluídos</div>
+    <div class="bar" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+    <ol>${S.trail.map(t=>{const m=byId(t.mid),p=prog(t.mid);const ref=!p.done&&p.attempts.some(a=>a<PASS);
+      return `<li class="${p.done?"done":""} ${S.current===t.mid?"current":""}"><button data-go="${t.mid}">
+      <span class="t">${esc(m.title)}</span>
+      <span class="tag ${ref?"reforco":""}">${ref?"Reforço recomendado":t.kind==="optional"?"Revisão opcional":m.min+" min"}</span></button></li>`;}).join("")}</ol>
+  </aside>`;
+}
+
+let quizState=null;
+function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+
+function renderTrail(){
+  const allDone = S.trail.every(t=>prog(t.mid).done);
+  if(!S.current) S.current = nextOpen() || S.trail[0].mid;
+  const t = S.trail.find(x=>x.mid===S.current), m=byId(S.current), p=prog(m.id);
+  const failed = p.attempts.filter(a=>a<PASS).length;
+  let body;
+  if(allDone && quizState===null && S.current==="__fim"){ body=""; }
+  body = `
+  <article class="module">
+    <div class="meta">${t.kind==="optional"?"Revisão opcional":"Módulo recomendado"} · ${m.min} min de leitura</div>
+    <h1>${esc(m.title)}</h1>
+    <div class="why"><b>Por que este módulo está na sua trilha</b><ul>${t.reasons.map(r=>`<li>${esc(r)}</li>`).join("")}</ul></div>
+    <p class="intro">${esc(m.intro)}</p>
+    <ol class="steps">${m.steps.map(s=>`<li>${esc(s)}</li>`).join("")}</ol>
+    ${m.tips.map(x=>`<div class="callout"><b>Atenção:</b> ${esc(x)}</div>`).join("")}
+    ${failed&&!p.done?`<section class="reforco" aria-live="polite"><h3>Reforço recomendado</h3>
+      <p>Na última avaliação você acertou ${p.attempts[p.attempts.length-1]} de 3. Antes de tentar de novo, revise estes pontos:</p>
+      <ul>${m.keypoints.map(k=>`<li><span class="mark">${esc(k)}</span></li>`).join("")}</ul>
+      ${failed>=2?`<p class="hint">Avisamos o responsável pelo treinamento para combinar um apoio com você. Isso serve para ajudar, não para avaliar seu trabalho.</p>`:""}
+    </section>`:""}
+    <section class="quiz" id="quiz"></section>
+  </article>`;
+  app.innerHTML = `<div class="layout">${trailHTML()}<div>${allDone?finishedHTML():""}${body}</div></div>`;
+  app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{S.current=b.dataset.go;quizState=null;save();render();window.scrollTo(0,0);});
+  renderQuiz(m);
+}
+function finishedHTML(){
+  const dias = Math.max(1,Math.round((Date.now()-S.profile.start)/864e5));
+  return `<section class="finished callout" style="border-left-color:var(--green)"><h2 style="font-size:1.3rem">Trilha concluída</h2>
+  <p>Você concluiu todos os ${S.trail.length} módulos em ${dias} dia(s). O assistente continua disponível para dúvidas do dia a dia.</p></section>`;
+}
+function renderQuiz(m){
+  const box=document.getElementById("quiz"), p=prog(m.id);
+  if(p.done && !quizState){
+    box.innerHTML=`<div class="result ok">Módulo concluído com ${p.attempts[p.attempts.length-1]} de 3 acertos.</div>
+    <div class="actions">${nextBtn(m)}</div>`; bindNext(); return;
+  }
+  if(!quizState || quizState.mid!==m.id){
+    box.innerHTML=`<h2>Avaliação do módulo</h2><p class="hint">3 perguntas. Para concluir, acerte pelo menos ${PASS}.</p>
+    <div class="actions"><button class="primary" id="startq">${p.attempts.length?"Tentar de novo":"Fazer avaliação"}</button></div>`;
+    document.getElementById("startq").onclick=()=>{quizState={mid:m.id,items:shuffle(m.quiz).map(q=>({...q,order:shuffle(q.o.map((_,i)=>i))})),answered:false};renderQuiz(m);document.getElementById("quiz").scrollIntoView({behavior:"smooth",block:"start"});};
+    return;
+  }
+  const qs=quizState;
+  box.innerHTML=`<h2>Avaliação do módulo</h2><form id="qf">${qs.items.map((q,qi)=>`
+    <div class="q"><p>${qi+1}. ${esc(q.q)}</p>${q.order.map(oi=>`<label class="opt" data-q="${qi}" data-o="${oi}"><input type="radio" name="q${qi}" value="${oi}" required ${qs.answered?"disabled":""} ${qs.ans&&qs.ans[qi]===oi?"checked":""}><span>${esc(q.o[oi])}</span></label>`).join("")}
+    ${qs.answered?`<p class="exp">${esc(q.e)}</p>`:""}</div>`).join("")}
+    ${qs.answered?"":`<div class="actions"><button class="primary" type="submit">Enviar respostas</button></div>`}</form><div id="qres"></div>`;
+  if(qs.answered){
+    qs.items.forEach((q,qi)=>{box.querySelectorAll(`.opt[data-q="${qi}"]`).forEach(l=>{const oi=+l.dataset.o;if(oi===0)l.classList.add("right");else if(qs.ans[qi]===oi)l.classList.add("wrong");});});
+    const ok=qs.score>=PASS;
+    document.getElementById("qres").innerHTML=`<div class="result ${ok?"ok":"no"}">${ok?`Você acertou ${qs.score} de 3. Módulo concluído.`:`Você acertou ${qs.score} de 3. Revise o reforço acima e tente de novo.`}</div>
+      <div class="actions">${ok?nextBtn(m):`<button class="primary" id="retry">Ver reforço</button>`}</div>`;
+    if(ok) bindNext(); else document.getElementById("retry").onclick=()=>{quizState=null;render();document.querySelector(".reforco")?.scrollIntoView({behavior:"smooth",block:"center"});};
+    return;
+  }
+  document.getElementById("qf").onsubmit=e=>{
+    e.preventDefault(); const fd=new FormData(e.target);
+    qs.ans=qs.items.map((_,qi)=>+fd.get("q"+qi)); qs.score=qs.ans.filter(a=>a===0).length; qs.answered=true;
+    p.attempts.push(qs.score); if(qs.score>=PASS) p.done=true; save();
+    const keep=quizState; render(); quizState=keep; renderQuiz(m);
+    document.getElementById("qres").scrollIntoView({behavior:"smooth",block:"center"});
+  };
+}
+function nextBtn(m){const n=nextOpen();return n&&n!==m.id?`<button class="primary" id="nextm" data-n="${n}">Ir para ${esc(byId(n).title)}</button>`:"";}
+function bindNext(){const b=document.getElementById("nextm");if(b)b.onclick=()=>{S.current=b.dataset.n;quizState=null;save();render();window.scrollTo(0,0);};}
+
+// ===================== PAINEL DO GESTOR =====================
+function renderDash(){
+  const rows = PEERS.map(p=>{
+    const total=MODULES.filter(m=>m.roles.includes(p.cargo)).length;
+    const alerts=Object.entries(p.fails).filter(([,n])=>n>=2).map(([mid])=>`2 tentativas sem sucesso em ${byId(mid).title}`);
+    return {nome:p.nome,cargo:p.cargo,dias:p.dias,done:p.done.length,total,alerts,you:false};
+  });
+  if(S.profile){
+    const fails={};S.trail.forEach(t=>{const n=prog(t.mid).attempts.filter(a=>a<PASS).length;if(n)fails[t.mid]=n;});
+    rows.unshift({nome:S.profile.nome+" (você)",cargo:S.profile.cargo,dias:Math.max(1,Math.round((Date.now()-S.profile.start)/864e5)),
+      done:S.trail.filter(t=>prog(t.mid).done).length,total:S.trail.length,
+      alerts:Object.entries(fails).filter(([,n])=>n>=2).map(([mid])=>`2 tentativas sem sucesso em ${byId(mid).title}`),you:true,fails});
+  }
+  const failCount={}; PEERS.forEach(p=>Object.entries(p.fails).forEach(([k,n])=>failCount[k]=(failCount[k]||0)+n));
+  if(S.profile) S.trail.forEach(t=>{const n=prog(t.mid).attempts.filter(a=>a<PASS).length;if(n)failCount[t.mid]=(failCount[t.mid]||0)+n;});
+  const diff=Object.entries(failCount).sort((a,b)=>b[1]-a[1]); const max=Math.max(1,...diff.map(d=>d[1]));
+  const avg=Math.round(rows.reduce((s,r)=>s+r.done/r.total,0)/rows.length*100);
+  const risk=rows.filter(r=>r.alerts.length).length;
+  const unanswered=[...S.questions.filter(q=>!q.ok).map(q=>({q:q.q,mine:true})),...SEED_QUESTIONS.map(q=>({q,mine:false}))];
+  app.innerHTML=`<section class="dash">
+    <h1>Acompanhamento do onboarding</h1>
+    <p class="hint">Visão do responsável por RH ou treinamento. Os alertas indicam quem pode precisar de apoio.</p>
+    <div class="kpis">
+      <div class="kpi"><b>${rows.length}</b><span>colaboradores em onboarding</span></div>
+      <div class="kpi"><b>${avg}%</b><span>conclusão média das trilhas</span></div>
+      <div class="kpi"><b>${risk}</b><span>com alerta de dificuldade</span></div>
+      <div class="kpi"><b>${unanswered.length}</b><span>perguntas sem resposta na base</span></div>
+    </div>
+    <h2>Colaboradores</h2>
+    <div class="tablewrap"><table><thead><tr><th>Nome</th><th>Setor</th><th>Dias</th><th>Progresso</th><th>Situação</th></tr></thead><tbody>
+    ${rows.map(r=>{const pct=Math.round(r.done/r.total*100);return `<tr class="${r.you?"you":""}"><td>${esc(r.nome)}</td><td>${ROLES[r.cargo]}</td><td>${r.dias}</td>
+      <td style="min-width:160px"><div class="bar"><i style="width:${pct}%"></i></div><span class="hint">${r.done} de ${r.total} módulos</span></td>
+      <td>${r.alerts.length?`<span class="pill risk">Precisa de apoio</span><div class="hint">${r.alerts.map(esc).join("<br>")}</div>`:pct===100?`<span class="pill ok">Concluído</span>`:`<span class="pill mid">Em andamento</span>`}</td></tr>`;}).join("")}
+    </tbody></table></div>
+    <h2>Módulos com mais dificuldade</h2>
+    <p class="hint">Avaliações sem sucesso por módulo. Use para priorizar a melhoria do conteúdo.</p>
+    <div class="hbars">${diff.length?diff.map(([mid,n])=>`<div class="hb"><span>${esc(byId(mid).title)}</span><div class="track"><i style="width:${n/max*100}%"></i></div><b>${n}</b></div>`).join(""):"<p>Nenhuma dificuldade registrada.</p>"}</div>
+    <h2>Perguntas que o assistente não respondeu</h2>
+    <p class="hint">Sugestões de novos artigos para a base de conhecimento.</p>
+    <div class="qs"><ul>${unanswered.map(u=>`<li>${esc(u.q)}${u.mine?' <span class="pill mid">sua pergunta</span>':""}</li>`).join("")}</ul></div>
+    <p class="note">Protótipo: os colegas e números são dados de exemplo. Os seus dados aparecem na linha destacada e ficam salvos apenas neste navegador.</p>
+  </section>`;
+}
+
+// ===================== ASSISTENTE (RAG) =====================
+const STOP=new Set("a o e é de do da dos das em no na nos nas um uma uns umas para por com sem que qual quais como onde quando se eu meu minha ao aos à às ou mais muito pelo pela pelos pelas isso esse essa este esta foi ser ter tem há já não sim faço fazer posso pode preciso devo".split(" "));
+function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+function tok(s){return norm(s).split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w)).map(w=>w.length>4&&w.endsWith("s")?w.slice(0,-1):w);}
+const CHUNKS=[];
+MODULES.forEach(m=>{CHUNKS.push({mid:m.id,title:m.title,text:m.title+". "+m.intro});m.steps.forEach(s=>CHUNKS.push({mid:m.id,title:m.title,text:s}));m.tips.forEach(s=>CHUNKS.push({mid:m.id,title:m.title,text:s}));});
+FAQ.forEach(f=>CHUNKS.push({mid:null,title:f.title,text:f.title+". "+f.text}));
+const DF={};CHUNKS.forEach(c=>{c.tf={};tok(c.text+" "+c.title).forEach(w=>c.tf[w]=(c.tf[w]||0)+1);Object.keys(c.tf).forEach(w=>DF[w]=(DF[w]||0)+1);});
+const IDF=w=>Math.log((CHUNKS.length+1)/((DF[w]||0)+1))+1;
+CHUNKS.forEach(c=>{c.v={};let n=0;for(const w in c.tf){c.v[w]=c.tf[w]*IDF(w);n+=c.v[w]**2;}c.n=Math.sqrt(n)||1;});
+function retrieve(q,k=4){
+  const tf={};tok(q).forEach(w=>tf[w]=(tf[w]||0)+1);const v={};let n=0;for(const w in tf){if(!DF[w])continue;v[w]=tf[w]*IDF(w);n+=v[w]**2;}n=Math.sqrt(n)||1;
+  return CHUNKS.map(c=>{let d=0;for(const w in v)if(c.v[w])d+=v[w]*c.v[w];return {c,s:d/(n*c.n)};}).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,k);
+}
+let sample=null;
+(async()=>{try{if(window.claude&&window.claude.use){sample=await window.claude.use("sample");}}catch(e){sample=null;}setMode();})();
+function setMode(){document.getElementById("mode").textContent=sample?"Busca na base + resposta redigida por IA":"Busca na base (sem IA generativa nesta visualização)";}
+setMode();
+
+const panel=document.getElementById("panel"),msgs=document.getElementById("msgs");
+document.getElementById("fab").onclick=()=>{panel.hidden=false;document.getElementById("fab").hidden=true;document.getElementById("askin").focus();};
+document.getElementById("close").onclick=()=>{panel.hidden=true;document.getElementById("fab").hidden=!S.profile;};
+function renderChat(){
+  msgs.innerHTML="";
+  if(!S.chat.length){
+    const d=document.createElement("div");d.className="msg bot";
+    d.innerHTML=`Olá! Pergunte sobre qualquer procedimento das trilhas. Eu respondo com base no conteúdo oficial e mostro de onde veio a resposta.<div class="sugs" style="margin-top:10px">${["Como abonar uma falta?","O aluno está sem mensalidades","Esqueci minha senha","Como emitir o histórico escolar?"].map(s=>`<button class="sug" type="button">${s}</button>`).join("")}</div>`;
+    msgs.appendChild(d);d.querySelectorAll(".sug").forEach(b=>b.onclick=()=>ask(b.textContent));
+  }
+  S.chat.forEach(addMsg);
+}
+function addMsg(m){
+  const d=document.createElement("div");d.className="msg "+(m.me?"me":"bot")+(m.miss?" miss":"");d.textContent=m.text;
+  if(m.srcs&&m.srcs.length){const w=document.createElement("div");w.className="srcs";m.srcs.forEach(s=>{const b=document.createElement("button");b.className="src";b.type="button";b.textContent="Fonte: "+s.title;if(s.mid)b.onclick=()=>{S.current=s.mid;S.view="trilha";quizState=null;save();render();window.scrollTo(0,0);};w.appendChild(b);});d.appendChild(w);}
+  msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;return d;
+}
+document.getElementById("askform").onsubmit=e=>{e.preventDefault();const i=document.getElementById("askin");const q=i.value.trim();if(q){i.value="";ask(q);}};
+let busy=false;
+async function ask(q){
+  if(busy)return;busy=true;
+  if(!S.chat.length) msgs.innerHTML="";
+  const um={me:true,text:q};S.chat.push(um);addMsg(um);
+  const hits=retrieve(q);const best=hits[0]?hits[0].s:0;
+  const srcs=[];hits.forEach(h=>{if(h.s>=best*.6&&!srcs.find(s=>s.title===h.c.title))srcs.push({title:h.c.title,mid:h.c.mid});});
+  const MISS="Não encontrei isso no conteúdo das trilhas. Registrei sua pergunta para a equipe de suporte, que vai avaliar a criação de um novo artigo. Se for urgente, abra um chamado.";
+  let bm;
+  if(best<0.18){bm={text:MISS,miss:true};S.questions.push({q,ok:false});}
+  else if(sample){
+    const el=addMsg({text:"Consultando a base…"});
+    const ctx=hits.map((h,i)=>`[${i+1}] (${h.c.title}) ${h.c.text}`).join("\n");
+    const prompt=`Você é o assistente de capacitação de um sistema de gestão escolar. Responda à pergunta do colaborador usando SOMENTE os trechos abaixo. Se os trechos não respondem, responda exatamente: SEM_RESPOSTA.\nRegras: português do Brasil, tom cordial e direto, até 90 palavras, passos numerados quando for um procedimento, mencione os caminhos de menu exatamente como nos trechos. Não invente menus nem regras. Não use markdown além de números de passos.\n\nTrechos:\n${ctx}\n\nPergunta: ${q}`;
+    try{
+      const r=await sample(prompt,{modelTier:"quick",onText:({text})=>{el.textContent=text;msgs.scrollTop=msgs.scrollHeight;}});
+      el.remove();
+      if(/SEM_RESPOSTA/.test(r.text)){bm={text:MISS,miss:true};S.questions.push({q,ok:false});}
+      else bm={text:r.text.trim(),srcs};
+    }catch(err){el.remove();bm=extractive(hits,srcs);}
+  } else bm=extractive(hits,srcs);
+  S.chat.push(bm);addMsg(bm);save();busy=false;
+}
+function extractive(hits,srcs){
+  const top=hits.filter(h=>h.s>=hits[0].s*.6).slice(0,2).map(h=>h.c.text);
+  return {text:"Encontrei isto no conteúdo das trilhas:\n\n"+top.join("\n\n"),srcs};
+}
+
+renderChat();render();
+</script>
+</body>
+</html>
